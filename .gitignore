@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+
+# Raw broker exports (do not commit)
+Accounts_History.csv
+Portfolio_Positions_Feb-09-2026.csv
+
+# Generated outputs (reproducible)
+grouped_campaigns.csv
+underlying_metrics.csv

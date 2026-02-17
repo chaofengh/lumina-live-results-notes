@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>2025 Trading Performance Case Study</title>
+    <style>
+      :root {
+        --paper: #ffffff;
+        --ink: #101214;
+        --muted: #4b5563;
+        --rule: #e5e7eb;
+        --accent: #0f766e;
+        --code-bg: #f6f7f9;
+      }
+      @page { margin: 0.6in; }
+      html, body { background: var(--paper); color: var(--ink); }
+      body {
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji",
+          "Segoe UI Emoji";
+        line-height: 1.25;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 28px 22px;
+      }
+      h1 { font-size: 20px; margin: 0 0 10px; letter-spacing: 0.2px; }
+      h2 { font-size: 14px; margin: 14px 0 6px; color: var(--accent); }
+      p { margin: 6px 0; }
+      .lede { color: var(--muted); margin-bottom: 10px; }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 18px;
+      }
+      .card {
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+      .k { color: var(--muted); font-size: 12px; }
+      .v { font-weight: 650; font-size: 14px; margin-top: 2px; }
+      ul { margin: 6px 0 6px 18px; }
+      li { margin: 3px 0; }
+      hr { border: 0; border-top: 1px solid var(--rule); margin: 12px 0; }
+      code, pre {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      }
+      pre {
+        background: var(--code-bg);
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 11.5px;
+        overflow-x: auto;
+      }
+      .small { font-size: 12px; color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <h1>2025 Trading Performance Case Study (1 Page)</h1>
+    <p class="lede"><b>Goal:</b> Demonstrate measurable performance and a data-science evaluation workflow using broker exports.</p>
+
+    <h2>Strategy (High Level)</h2>
+    <ul>
+      <li><b>Income / premium harvesting:</b> cash-secured puts and covered calls.</li>
+      <li><b>Defined-risk spreads:</b> vertical spreads for directional views.</li>
+      <li><b>Equity legs:</b> stock positions sometimes created via put assignment and managed with covered calls.</li>
+    </ul>
+    <p class="small">Analysis is done at the strategy/campaign level (multiple legs), not per contract line-item.</p>
+
+    <h2>How I Evaluated It (Data + Method)</h2>
+    <ul>
+      <li>Inputs: <code>Accounts_History.csv</code> (actions/assignment) + <code>Portfolio_Positions_Feb-09-2026.csv</code> (realized PnL).</li>
+      <li>Grouping: campaigns keyed by (account, underlying) with a short gap window; spread-aware rules prevent false positives.</li>
+      <li>Covered-call rule: single-leg sell-to-open calls that are not vertical legs get attached to overlapping stock campaigns.</li>
+    </ul>
+    <pre><code>python3 grouped_trade_metrics.py \\\n  --positions-csv Portfolio_Positions_Feb-09-2026.csv \\\n  --history-csv Accounts_History.csv \\\n  --starting-capital 50025.75 \\\n  --group-gap-days 3 \\\n  --grouped-output-csv grouped_campaigns.csv</code></pre>
+
+    <h2>2025 Snapshot (Grouped Strategy-Level)</h2>
+    <div class="grid">
+      <div class="card"><div class="k">Starting Capital</div><div class="v">$50,025.75</div></div>
+      <div class="card"><div class="k">Total Return</div><div class="v">+24.86% (+$12,436.44)</div></div>
+      <div class="card"><div class="k"># Strategies (Campaigns)</div><div class="v">139</div></div>
+      <div class="card"><div class="k">Win Rate</div><div class="v">65.47% (91W / 48L)</div></div>
+      <div class="card"><div class="k">Typical Risk (Median Loser)</div><div class="v">$891.51</div></div>
+      <div class="card"><div class="k">Worst Single Strategy</div><div class="v">-$15,334.56 (TSLA, 11 legs)</div></div>
+      <div class="card"><div class="k">Max Drawdown (Realized)</div><div class="v">-$30,520.69 (56.64%)</div></div>
+      <div class="card"><div class="k">Risk-Adjusted (Realized-Daily)</div><div class="v">Sharpe 1.222 / Sortino 1.250</div></div>
+    </div>
+
+    <hr />
+    <h2>Professional Quality Metrics</h2>
+    <ul>
+      <li><b>Profit factor:</b> 1.140 (gross profit / gross loss)</li>
+      <li><b>Payoff ratio:</b> 0.601 (avg win / avg loss)</li>
+      <li><b>Expectancy:</b> +$89.47 per strategy</li>
+      <li><b>Tail risk per strategy:</b> VaR(95) -$3,180; CVaR(95) -$6,527</li>
+      <li><b>Consistency:</b> 7/12 positive months; max win/loss streak 11 / 5</li>
+    </ul>
+
+    <h2>Key Findings (PnL Concentration)</h2>
+    <ul>
+      <li><b>Top contributors:</b> TQQQ +$22,114 (26), NVDL +$11,255 (13), NFLX +$6,548 (15)</li>
+      <li><b>Biggest drags:</b> TSLA -$14,689 (6), QQQ -$10,227 (33), META -$5,763 (28)</li>
+    </ul>
+
+    <h2>What I Changed Based on the Data</h2>
+    <ul>
+      <li><b>Risk budget per underlying:</b> cap per-name exposure to prevent single-name drawdown drivers (TSLA/QQQ).</li>
+      <li><b>Structure-aware sizing:</b> size spreads by max loss and covered calls by shares-at-risk, not by premium.</li>
+      <li><b>Loss containment:</b> campaign-level rule when losses exceed a multiple of typical risk.</li>
+      <li><b>Bucketed tracking:</b> separate performance for covered calls vs CSPs vs spreads to allocate risk to the best bucket.</li>
+    </ul>
+
+    <p class="small">
+      Notes: Metrics use realized PnL from exports; mark-to-market swings while open are not included. Grouping is rule-based
+      and auditable in <code>grouped_trade_metrics.py</code>.
+    </p>
+  </body>
+</html>
+
