@@ -1,4 +1,4 @@
-# 2025 Trading Performance Case Study (1 Page)
+# 2025 Trading Performance Case Study 
 **Goal:** Demonstrate measurable trading performance and a data-science evaluation workflow using broker exports.
 
 ## Strategy (High Level)
